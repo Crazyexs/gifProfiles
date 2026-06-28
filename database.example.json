@@ -1,9 +1,9 @@
 {
-  "216787508457734146": {
-    "avatar": "https://example.com/cat.gif",
-    "banner": "https://example.com/space.gif"
+  "000000000000000001": {
+    "avatar": "https://example.com/avatar.gif",
+    "banner": "https://example.com/banner.gif"
   },
-  "104349993387395072": {
-    "avatar": "https://example.com/fire-pfp.gif"
+  "000000000000000002": {
+    "avatar": "https://example.com/avatar-only.gif"
   }
 }

@@ -1,79 +1,183 @@
-# GifProfiles (Vencord userplugin)
+# GifProfiles
 
-Override any Discord user's **avatar** and **banner** with an animated **GIF**, with no Nitro.
-The change is 100% client-side: **only people running Vencord with this plugin installed
-will see the GIF profile.** Stock Discord users see nothing different.
+Give any Discord user an **animated GIF avatar or banner** - no Nitro needed.
 
-## What it does
+This is a [Vencord](https://vencord.dev) plugin. It changes how profiles look **on your own
+screen only**. Nobody on normal Discord sees anything, and it never touches Discord's servers
+or your account - it's just a visual mod on your side.
 
-- Right-click a user -> **Set GIF Profile** -> paste an avatar GIF URL and/or a banner GIF URL.
-- Stored locally on your machine (persists across restarts).
-- Optional: point `databaseUrl` (plugin settings) at a shared JSON file so anyone who
-  installs this plugin and uses the same URL sees the same GIF profiles (USRBG-style).
+> Heads up: a GIF you set is visible only to people who also run Vencord **with this plugin**.
+> See ["Share GIFs with your friends"](#share-gifs-with-your-friends) to make your GIF show
+> up for them too.
 
-## Requirements (important)
+---
 
-Userplugins ONLY work with a **from-source dev build** of Vencord. The normal installer
-build you currently have (`AppData\Roaming\Vencord`) cannot load custom plugins.
+## TL;DR
 
-You need: [Git](https://git-scm.com), [Node.js](https://nodejs.org) (LTS), and pnpm
-(`npm i -g pnpm`).
+1. Install Git + Node.js + pnpm.
+2. Build Vencord from source with this plugin in `src/userplugins`.
+3. Enable **GifProfiles** in Vencord settings.
+4. Right-click a user -> **Set GIF Profile** -> paste a GIF link.
 
-## Install steps
+Full steps below.
+
+---
+
+## 1. Install the tools (one time)
+
+You need these three. Install them, then **restart your terminal**.
+
+| Tool | Link |
+|---|---|
+| Git | https://git-scm.com/download/win |
+| Node.js (LTS) | https://nodejs.org |
+| pnpm | run `npm install -g pnpm` after Node is installed |
+
+> Why? The normal one-click Vencord cannot load custom plugins. You have to build Vencord
+> yourself, which needs these tools. You only do this setup once.
+
+---
+
+## 2. Install the plugin
+
+Open PowerShell (or any terminal) and run these in order, top to bottom:
 
 ```sh
-# 1. Get the Vencord source
+# 1. Get Vencord
 git clone https://github.com/Vendicated/Vencord
 cd Vencord
 pnpm install
 
-# 2. Put this plugin in src/userplugins
-mkdir -p src/userplugins/gifProfiles
-# copy index.tsx (and this README) into src/userplugins/gifProfiles/
+# 2. Get this plugin (clone it straight into the userplugins folder)
+mkdir -p src/userplugins
+git clone https://github.com/YOUR_NAME/GifProfiles src/userplugins/gifProfile
 
-# 3. Build and inject into your Discord
+# 3. Build it into Discord
 pnpm build
-pnpm inject       # pick your Discord install when prompted
+pnpm inject
 ```
 
-Then fully restart Discord. In **Settings -> Vencord -> Plugins**, enable **GifProfiles**.
+- Replace `YOUR_NAME/GifProfiles` with the actual repo link you got this from.
+- **Fully quit Discord** before `pnpm inject` (right-click the tray icon near the clock -> Quit).
+- When `pnpm inject` asks, pick **Discord Stable** (or whichever you use).
 
-For live development use `pnpm build --watch` and press `Ctrl+R` in Discord to reload.
+### Getting updates later
 
-## Usage
+Because you cloned the plugin with `git`, grabbing future updates is one command:
 
-1. Right-click any user (in chat, member list, or their profile).
+```sh
+cd Vencord/src/userplugins/gifProfile
+git pull
+cd ../../..
+pnpm build
+```
+Then press `Ctrl+R` in Discord.
+
+---
+
+## 3. Turn it on
+
+1. Open Discord.
+2. **Settings -> Vencord** - it should say **(Dev)** next to the version. That means it worked.
+3. **Settings -> Vencord -> Plugins** -> search **GifProfiles** -> toggle it **on**.
+
+---
+
+## 4. Use it
+
+1. **Right-click** any user (in chat, the member list, or their profile) - including yourself.
 2. Click **Set GIF Profile**.
-3. Paste direct GIF URLs (must end in something the browser can load as an image, e.g.
-   a `.gif` link or a Discord/Imgur CDN URL).
-4. Save, then close and reopen the profile.
+3. Paste a GIF link in **Avatar GIF URL** and/or **Banner GIF URL**.
+4. **Save**, then press `Ctrl+R` to reload.
 
-You can set a GIF profile for **yourself** too (right-click your own name).
+### Where do I get a GIF link?
 
-## Shared database (optional)
+Use a permanent host like [Imgur](https://imgur.com) or GitHub and copy the direct image
+link (it should end in `.gif`).
 
-Host a JSON file anywhere public (GitHub raw, a gist, etc.) shaped like `database.example.json`:
+> Do not use `cdn.discordapp.com/attachments/...` links - those expire after about a day and
+> your GIF will break.
 
-```json
-{
-  "216787508457734146": {
-    "avatar": "https://example.com/cat.gif",
-    "banner": "https://example.com/space.gif"
-  }
-}
-```
+---
 
-Paste its raw URL into the plugin's **databaseUrl** setting. Everyone using this plugin
-with the same URL will see those GIF profiles. Local entries always win over the database.
+## Share GIFs with your friends
+
+Setting a GIF by right-click only shows it **to you**. To let your friends see each other's
+GIFs, use a shared database that everyone subscribes to:
+
+1. One person hosts a JSON file at a public URL (a GitHub raw link works great):
+
+   ```json
+   {
+     "USER_ID_HERE": {
+       "avatar": "https://i.imgur.com/myAvatar.gif",
+       "banner": "https://i.imgur.com/myBanner.gif"
+     },
+     "ANOTHER_USER_ID": {
+       "avatar": "https://i.imgur.com/friend.gif"
+     }
+   }
+   ```
+
+   (Get a user ID: Discord Settings -> Advanced -> turn on Developer Mode, then right-click a
+   user -> Copy User ID.)
+
+2. Everyone pastes that file's URL into the plugin setting **databaseUrl**.
+
+Now everyone running the plugin sees the GIFs from that file. Edit the file to add/change
+profiles; people see updates after a reload.
+
+> The `databaseUrl` box wants the JSON file link, **not** a GIF link. GIF links go in the
+> right-click dialog.
+
+---
 
 ## Settings
 
-- **databaseUrl** - optional shared JSON database URL.
-- **nitroFirst** - if on, users who already have a real Nitro animated avatar/banner keep it.
+| Setting | What it does |
+|---|---|
+| **databaseUrl** | Link to a shared JSON database so others' GIFs show up for you. |
+| **nitroFirst** | If a user already has a real Nitro animated avatar/banner, keep it. |
 
-## Notes / limitations
+---
 
-- This is a visual, local-only override. It does not change anything on Discord's servers.
-- Patches target Discord's internal `getUserAvatarURL` and banner preview functions; if a
-  Discord update changes those, the patch may need updating (this is normal for client mods).
-- Set the `authors` field in `index.tsx` to your own name/ID if you like.
+## Troubleshooting
+
+**Plugin doesn't appear in the list**
+- Make sure the folder is at `Vencord/src/userplugins/gifProfile` and contains `index.tsx`.
+- Run `pnpm build` again, then `Ctrl+R` in Discord.
+
+**My GIF doesn't change**
+- Did you enable the plugin and press `Ctrl+R`?
+- Check the link is a real `.gif` that opens in a browser.
+- Make sure you used the **right-click dialog**, not the `databaseUrl` box.
+
+**It worked, then broke later**
+- You probably used a Discord CDN link that expired. Re-host on Imgur/GitHub.
+
+**Console shows "failed to load database ... not valid JSON"**
+- You put a GIF link in `databaseUrl`. That box is only for a JSON database file. Clear it,
+  and set GIFs via right-click instead.
+
+---
+
+## After editing the code
+
+```sh
+cd Vencord
+pnpm build
+```
+Then `Ctrl+R` in Discord. You only run `pnpm inject` once (the first time).
+
+---
+
+## Notes
+
+- Purely cosmetic and client-side. Does not change your real Discord profile.
+- It patches Discord's internal avatar/banner functions; a future Discord update could
+  require a small patch fix - normal for any client mod.
+- Not affiliated with Discord. Use at your own discretion.
+
+## License
+
+Free to use and modify. Credit appreciated, not required.

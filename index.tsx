@@ -57,12 +57,24 @@ function getEntry(id?: string): ProfileEntry | undefined {
     return localData[id] ?? remoteData[id];
 }
 
+// Only allow plain http(s) image links. Blocks javascript:, data:, blob:, etc.
+// from ever being injected via a (possibly untrusted) shared database.
+function safeUrl(url?: string) {
+    if (!url || typeof url !== "string") return undefined;
+    try {
+        const u = new URL(url.trim());
+        return (u.protocol === "https:" || u.protocol === "http:") ? url.trim() : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
 function getCustomAvatar(id?: string) {
-    return getEntry(id)?.avatar;
+    return safeUrl(getEntry(id)?.avatar);
 }
 
 function getCustomBanner(id?: string) {
-    return getEntry(id)?.banner;
+    return safeUrl(getEntry(id)?.banner);
 }
 
 async function refreshRemote() {
